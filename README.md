@@ -1,70 +1,36 @@
-# Getting Started with Create React App
+# MusicPlayer
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A music player that streams 30-second previews from the [Deezer API](https://developers.deezer.com/api): charts, genre radios, artist pages and track search.
 
-## Available Scripts
+Built with React 19, TypeScript, Vite, TanStack Query, TanStack Router, Tailwind CSS v4, shadcn/ui, Lucide and Zod.
 
-In the project directory, you can run:
+## Getting started
 
-### `npm start`
+Requires Node.js 22.12 or newer.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```sh
+npm install
+npm run dev
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+The app runs on [http://localhost:3000](http://localhost:3000).
 
-### `npm test`
+## Scripts
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Command                | Description                                  |
+| ---------------------- | -------------------------------------------- |
+| `npm run dev`          | Start the development server                 |
+| `npm run build`        | Type-check and build for production (`dist`) |
+| `npm run preview`      | Serve the production build locally           |
+| `npm run typecheck`    | Run the TypeScript compiler                  |
+| `npm run lint`         | Run ESLint                                   |
+| `npm run format`       | Format all files with Prettier               |
+| `npm run format:check` | Check formatting without writing             |
 
-### `npm run build`
+## How it works
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **API proxy** – Deezer doesn't allow cross-origin requests, so the app calls `/api/proxy?url=/chart`. In production this is a Vercel function (`api/proxy.ts`); Vite runs the same function in `dev` and `preview`.
+- **Server state** – `src/services/api.ts` fetches and validates responses with Zod, and `src/hooks/useLoadData.ts` exposes them as TanStack Query hooks.
+- **Player state** – the current track, playlist and saved tracks live in a reducer (`src/context`). `src/hooks/useAudioPlayer.ts` connects it to the `<audio>` element.
+- **Expiring previews** – Deezer's preview URLs are valid for about 15 minutes. When one fails, the player fetches a fresh URL and retries once.
+- **Components** – `src/components/ui` holds the shadcn/ui-based components, adapted to the project's `Component/index.tsx` layout. The theme is in `src/styles/global.css`.
